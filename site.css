@@ -694,6 +694,7 @@ html:not(.motion) .count { display: none; }
 .cl-mid { display: grid; justify-items: center; gap: 14px; }
 .cl-line { margin: 0; color: var(--dark-ink); font-size: clamp(16px, 1.5vw, 20px); }
 .cl-thanks { margin: 0 0 10px; font-size: clamp(30px, 3.6vw, 52px); font-weight: 800; letter-spacing: -0.03em; }
+.cl-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .cl-link { padding: 12px 22px; border: 1px solid var(--dark-line); border-radius: 10px; color: var(--white); font-size: 16px; font-weight: 700; text-decoration: none; transition: border-color 0.2s; }
 .cl-link:hover { border-color: var(--teal); }
 .cl-link:focus-visible { outline: 2px solid var(--dark-kw); outline-offset: 3px; }
