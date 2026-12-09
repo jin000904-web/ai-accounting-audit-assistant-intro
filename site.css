@@ -694,9 +694,10 @@ html:not(.motion) .count { display: none; }
 .cl-mid { display: grid; justify-items: center; gap: 14px; }
 .cl-line { margin: 0; color: var(--dark-ink); font-size: clamp(16px, 1.5vw, 20px); }
 .cl-thanks { margin: 0 0 10px; font-size: clamp(30px, 3.6vw, 52px); font-weight: 800; letter-spacing: -0.03em; }
-.cl-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.cl-link { padding: 12px 22px; border: 1px solid var(--dark-line); border-radius: 10px; color: var(--white); font-size: 16px; font-weight: 700; text-decoration: none; transition: border-color 0.2s; }
+.cl-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 600px); }
+.cl-link { display: block; padding: 14px 12px; text-align: center; white-space: nowrap; border: 1px solid var(--dark-line); border-radius: 10px; color: var(--white); font-size: 16px; font-weight: 700; text-decoration: none; transition: border-color 0.2s; }
 .cl-link:hover { border-color: var(--teal); }
+@media (max-width: 560px) { .cl-links { grid-template-columns: minmax(0, 1fr); width: min(100%, 320px); } }
 .cl-link:focus-visible { outline: 2px solid var(--dark-kw); outline-offset: 3px; }
 
 /* 스크롤 애니메이션 모드: 07 과 마지막 화면도 붙잡혀 있다가 넘어간다 */
