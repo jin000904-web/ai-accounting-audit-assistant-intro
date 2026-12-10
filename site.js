@@ -989,3 +989,18 @@ if (motion && closing) {
   }, measure);
   if (params.has('c')) jumpTo(closing);
 }
+
+/* ---------- 맨 밑 링크 독: 마우스와 가까운 아이콘일수록 크게 (44px → 66px) ---------- */
+const dock = document.querySelector('.dock');
+if (dock && motion) {
+  const DOCK_BASE = 44, DOCK_MAX = 66, DOCK_REACH = 140;   // 기본 크기 · 가장 클 때 · 영향이 닿는 거리 (px)
+  const icons = [...dock.querySelectorAll('.dock-i')];
+  dock.addEventListener('mousemove', (e) => {
+    for (const icon of icons) {
+      const r = icon.getBoundingClientRect();
+      const near = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width / 2)) / DOCK_REACH);
+      icon.style.setProperty('--s', DOCK_BASE + (DOCK_MAX - DOCK_BASE) * near + 'px');
+    }
+  });
+  dock.addEventListener('mouseleave', () => icons.forEach((icon) => icon.style.removeProperty('--s')));
+}
