@@ -740,3 +740,12 @@ body {
   .pf-nums li { padding: 18px 20px 16px; }
   .pf-limits li { grid-template-columns: 80px minmax(0, 1fr); }
 }
+
+/* 작동 영상: 화면 한 장에 고정해 두고, 마지막 화면 기둥이 그 위로 내려온다 */
+#video { position: relative; }
+.vd-pin { display: grid; place-items: center; padding: 96px var(--gutter, clamp(16px, 5vw, 80px)); background: var(--grid), var(--paper); }
+.vd-in { display: grid; gap: clamp(20px, 3svh, 32px); width: min(1180px, 100%); }
+.vd-player { display: block; width: 100%; max-height: calc(100svh - 260px); aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 16px; background: var(--ink); box-shadow: var(--card-shadow); }
+/* 마지막 화면이 -100svh 겹쳐 올라오므로, (겹친 여백은 더해지지 않고 큰 쪽만 남아) 아래 여백을 -200svh 로 해 기둥이 내려오는 동안에도 영상이 제자리에 있게 */
+.motion #video { height: 300svh; margin-bottom: -200svh; }
+.motion .vd-pin { position: sticky; top: 0; height: 100svh; padding: calc(var(--rail-h) + 16px) var(--gutter) 32px; background: none; }
