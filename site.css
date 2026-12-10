@@ -119,7 +119,8 @@ body {
   padding: 0 clamp(12px, 1.6vw, 24px) clamp(20px, 3vw, 32px);
   background: var(--ink);
   outline: 1px solid var(--ink);          /* 기둥 사이로 머리카락 같은 줄이 비치지 않게 */
-  box-shadow: inset 1px 0 0 var(--seam), 0 18px 40px var(--shade);   /* 왼쪽 가는 줄 + 올라갈 때 아래 그림자 */
+  position: relative;
+  box-shadow: 0 18px 40px var(--shade);   /* 올라갈 때 아래 그림자 (왼쪽 가는 줄은 ::before) */
   color: var(--white);
   will-change: transform;
 }
@@ -147,21 +148,39 @@ body {
 }
 .name span { display: block; }
 
-/* ---------- 처음 숫자(0→100%)와 안내 ---------- */
-.count {
+/* ---------- 처음 인트로 (첫 화면 안에서): 마크 그리기 → 이름이 칸 안으로 밀려 들어옴 → 기둥 선 → 스크롤 ---------- */
+/* 시간을 바꾸면 site.js 의 INTRO_MS(인트로 전체 길이)도 같이 바꾼다 */
+.hero-mark {
   position: absolute;
-  left: clamp(20px, 3vw, 40px);
-  bottom: clamp(16px, 3vw, 32px);
-  margin: 0;
-  color: var(--white);
-  font-family: var(--font-name);
-  font-weight: 800;
-  font-size: clamp(36px, 5vw, 64px);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  transition: opacity 0.4s;
+  left: 50%;
+  top: calc(50svh - var(--name-size) * 0.95 - clamp(20px, 3vh, 32px));
+  translate: -50% -100%;
+  width: clamp(84px, 10vw, 140px);
+  pointer-events: none;
 }
-.count sup { color: var(--teal); font-size: 0.35em; margin-left: 2px; }
+.hero-mark, .cl-mark { fill: none; stroke-width: 42; stroke-linejoin: miter; overflow: visible; }
+.hero-mark .b1, .hero-mark .b2, .cl-mark .b1, .cl-mark .b2 { stroke: var(--white); }
+.hero-mark .ck, .cl-mark .ck { stroke: var(--teal); }   /* 마지막에 청록 체크 = 확인 끝 */
+/* 첫 화면은 바로, 마지막 화면은 이름이 가운데 도착했을 때(.drawn) 한 번 더 그린다 */
+.motion .hero-mark path, .motion .cl-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.motion .hero-mark path, .motion .cl-mark.drawn path { animation: mark-draw 0.55s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.motion .hero-mark .b2, .motion .cl-mark.drawn .b2 { animation-duration: 0.25s; animation-delay: 0.35s; }
+.motion .hero-mark .ck, .motion .cl-mark.drawn .ck { animation-duration: 0.25s; animation-delay: 0.58s; }
+/* 이름: 윗줄은 한 줄이 통째로 살짝 올라오며 나타나고, 끝나면 아랫줄이 오른쪽에서 한 글자씩 밀려 들어온다 */
+.name .ch { display: inline-block; white-space: pre; }
+.motion .name > span:first-child { animation: name-fade 0.3s ease-out 0.6s backwards; }
+.motion .name .ch { animation: name-slide 0.3s ease-out calc(0.95s + var(--i) * 30ms) backwards; }
+/* 기둥 사이 가는 선: 이름이 다 들어오면 위에서 아래로 그어진다 */
+.panels li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: var(--seam); transform-origin: top; }
+.motion .panels li::before { animation: line-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) calc(1.7s + var(--i) * 60ms) backwards; }
+@keyframes mark-draw { to { stroke-dashoffset: 0; } }
+@keyframes name-fade { from { opacity: 0; transform: translateY(20px); } }
+@keyframes name-slide { from { opacity: 0; transform: translateX(20px); } }
+@keyframes line-draw { from { transform: scaleY(0); } }
+/* 특정 장면으로 바로 온 주소: 인트로 없이 다 그려진 상태로 */
+.no-intro .hero-mark path, .no-intro .name > span, .no-intro .name .ch, .no-intro .panels li::before { animation: none; stroke-dashoffset: 0; }
+
+/* ---------- 안내 ---------- */
 .hint {
   position: absolute;
   left: 0;
@@ -172,7 +191,6 @@ body {
   color: var(--hint);
   font-size: 15px;
 }
-html:not(.motion) .count { display: none; }
 
 /* ---------- 스크롤 애니메이션 모드 (움직임 줄이기가 아닐 때만) ---------- */
 .motion #hero { height: var(--hero-len); }
@@ -694,10 +712,11 @@ html:not(.motion) .count { display: none; }
 .cl-mid { display: grid; justify-items: center; gap: 14px; }
 .cl-line { margin: 0; color: var(--dark-ink); font-size: clamp(16px, 1.5vw, 20px); }
 .cl-thanks { margin: 0 0 10px; font-size: clamp(30px, 3.6vw, 52px); font-weight: 800; letter-spacing: -0.03em; }
+.cl-mark { width: clamp(64px, 7vw, 100px); }
 .cl-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 600px); }
 .cl-link { display: block; padding: 14px 12px; text-align: center; white-space: nowrap; border: 1px solid var(--dark-line); border-radius: 10px; color: var(--white); font-size: 16px; font-weight: 700; text-decoration: none; transition: border-color 0.2s; }
-.cl-link:hover { border-color: var(--teal); }
 @media (max-width: 560px) { .cl-links { grid-template-columns: minmax(0, 1fr); width: min(100%, 320px); } }
+.cl-link:hover { border-color: var(--teal); }
 .cl-link:focus-visible { outline: 2px solid var(--dark-kw); outline-offset: 3px; }
 
 /* 스크롤 애니메이션 모드: 07 과 마지막 화면도 붙잡혀 있다가 넘어간다 */

@@ -80,7 +80,7 @@ const FACT_LEN = 0.1;         // 하나가 떠오르는 데 걸리는 폭
 const FACT_RISE = 24;         // 숫자가 떠오르는 거리(px)
 const NAME_W = 150;           // 왼쪽 위에 도착한 이름의 너비(px) — 작을수록 작게
 const NAME_MARGIN = 28;       // 왼쪽 위 여백(px)
-const LOADER_MS = 1600;       // 처음 0→100% 숫자가 올라가는 시간(ms)
+const INTRO_MS = 2500;        // 처음 인트로(마크 → 이름 → 기둥 선) 전체 길이(ms) — site.css 인트로 시간과 같게
 
 const hero = document.getElementById('hero');
 if (motion && hero) {
@@ -93,8 +93,8 @@ if (motion && hero) {
   const facts = [...hero.querySelectorAll('.facts div')];
   const name = hero.querySelector('.name');
   const stage = hero.querySelector('.stage');
-  const count = hero.querySelector('.count');
   const hint = hero.querySelector('.hint');
+  const mark = hero.querySelector('.hero-mark');
   const brand = document.querySelector('.brandmark');
   const spread = COLS[1] - COLS[0] - COL_LEN;
   const startOf = panels.map((_, i) => COLS[0] + (i / (panels.length - 1)) * spread);
@@ -137,23 +137,23 @@ if (motion && hero) {
     const landed = p >= NAME[1];
     name.style.opacity = landed ? 0 : 1;
     brand.style.opacity = landed ? 1 : 0;
-    count.style.opacity = loaded ? 0 : 1;
     hint.style.opacity = loaded ? 1 - seg(p, 0, 0.04) : 0;
+    mark.style.opacity = 1 - seg(p, 0, 0.04);
   }
 
   const heroScene = scrub(hero, 'p', paint, measure);
 
-  // 처음 0→100% 숫자. 다 차면 숫자는 사라지고 기둥에 단계 이름이 나타난다
-  const num = count.querySelector('b');
-  const t0 = performance.now();
-  (function countUp(now) {
-    const t = clamp01((now - t0) / LOADER_MS);
-    num.textContent = Math.round(easeOut(t) * 100);
-    if (t < 1 && !loaded) { requestAnimationFrame(countUp); return; }
+  // 처음 인트로(마크 → 이름 → 기둥 선)가 끝날 때까지 스크롤을 막고, 끝나면 단계 이름이 나타나며 내려갈 수 있다.
+  // 특정 장면으로 바로 온 주소면 인트로 없이 시작
+  const html = document.documentElement;
+  if (loaded) html.classList.add('no-intro');
+  else html.style.overflow = 'hidden';
+  setTimeout(() => {
     loaded = true;
+    html.style.overflow = '';
     pin.classList.add('loaded');
     heroScene.repaint();
-  })(t0);
+  }, loaded ? 0 : INTRO_MS);
 }
 
 // 바탕의 큰 장면 번호: 장면이 시작될 때 떠오르고, 진행하는 동안 천천히 위로 흘러간다
@@ -959,6 +959,7 @@ if (motion && closing) {
   const cols = [...colList.children];
   const name = closing.querySelector('.cl-name');
   const mid = closing.querySelector('.cl-mid');
+  const clMark = closing.querySelector('.cl-mark');
   const spread = CL_COLS[1] - CL_COLS[0] - CL_COL_LEN;
   const startOf = cols.map((_, i) => CL_COLS[0] + ((cols.length - 1 - i) / (cols.length - 1)) * spread);
   const root = document.documentElement;
@@ -983,6 +984,7 @@ if (motion && closing) {
     const moving = p > CL_NAME[0];
     name.style.opacity = moving ? 1 : 0;
     root.classList.toggle('at-end', moving);
+    clMark.classList.toggle('drawn', p >= CL_NAME[1]);   // 이름이 가운데 도착하면 마크를 그린다 (위로 돌아가면 지워져 다시 그림)
     paintPanel(mid, p, CL_MID);
   }, measure);
   if (params.has('c')) jumpTo(closing);

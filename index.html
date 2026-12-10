@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
 <!-- 움직임 줄이기 설정이 아니면, 그리기 전에 스크롤 애니메이션 모드를 켠다 -->
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 </head>
@@ -28,15 +29,22 @@
       </div>
       <!-- 흑연 배경 = 세로 기둥 6개. 아래 끝에 프로그램이 하는 일 6단계 -->
       <ol class="panels" aria-label="프로그램이 하는 일">
-        <li><b>01</b><span>엑셀 넣기</span></li>
-        <li><b>02</b><span>열 이름 인식</span></li>
-        <li><b>03</b><span>규칙 검사</span></li>
-        <li><b>04</b><span>AI 탐지</span></li>
-        <li><b>05</b><span>확인 필요 목록</span></li>
-        <li><b>06</b><span>엑셀 보고서</span></li>
+        <li style="--i:0"><b>01</b><span>엑셀 넣기</span></li>
+        <li style="--i:1"><b>02</b><span>열 이름 인식</span></li>
+        <li style="--i:2"><b>03</b><span>규칙 검사</span></li>
+        <li style="--i:3"><b>04</b><span>AI 탐지</span></li>
+        <li style="--i:4"><b>05</b><span>확인 필요 목록</span></li>
+        <li style="--i:5"><b>06</b><span>엑셀 보고서</span></li>
       </ol>
-      <h1 class="name"><span>AI Accounting</span> <span>Audit Assistant</span></h1>
-      <p class="count" aria-hidden="true"><b>0</b><sup>%</sup></p>
+      <!-- 프로젝트 마크 (mark.svg 와 같은 모양) — 처음에 선처럼 그려진다 -->
+      <svg class="hero-mark" viewBox="0 0 520 350" aria-hidden="true">
+        <path class="b1" pathLength="1" d="M215 130 150 65 40 175 150 285 370 65 435 130"/>
+        <path class="b2" pathLength="1" d="M305 220 370 285 392 263"/>
+        <path class="ck" pathLength="1" d="M392 263 480 175"/>
+      </svg>
+      <h1 class="name" aria-label="AI Accounting Audit Assistant"><span aria-hidden="true">AI Accounting</span> <span aria-hidden="true">Audit Assistant</span></h1>
+      <!-- 아랫줄(Audit Assistant)을 글자로 나눈다 (화면이 그려지기 전에) -->
+      <script>document.querySelectorAll(".name > span:last-child").forEach(l=>l.replaceChildren(...[...l.textContent].map((c,i)=>{const o=document.createElement("span");o.className="ch";o.textContent=c;o.style.setProperty("--i",i);return o})))</script>
       <p class="hint" aria-hidden="true">아래로 내려 보세요</p>
     </div>
   </section>
@@ -469,6 +477,11 @@
     <div class="cpin">
       <ol class="cl-cols" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
       <div class="cl-in">
+        <svg class="cl-mark" viewBox="0 0 520 350" aria-hidden="true">
+          <path class="b1" pathLength="1" d="M215 130 150 65 40 175 150 285 370 65 435 130"/>
+          <path class="b2" pathLength="1" d="M305 220 370 285 392 263"/>
+          <path class="ck" pathLength="1" d="M392 263 480 175"/>
+        </svg>
         <p class="cl-name"><span>AI Accounting</span> <span>Audit Assistant</span></p>
         <div class="cl-mid">
           <p class="cl-line">매달 마감 전, 다시 한번 점검해주는 시스템</p>
